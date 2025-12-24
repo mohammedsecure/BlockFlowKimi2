@@ -1,0 +1,24 @@
+{
+  "name": "Block Flow - نظام إدارة معمل البلوك",
+  "short_name": "Block Flow",
+  "description": "تطبيق PWA لإدارة معمل إنتاج البلوك الإسمنتي",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2c3e50",
+  "orientation": "portrait-primary",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

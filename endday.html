@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Block Flow - إنهاء اليوم</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2c3e50">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1><i class="fas fa-calendar-check"></i> إنهاء اليوم</h1>
+    </div>
+
+    <!-- Date Navigator -->
+    <div class="card">
+      <div class="date-navigator">
+        <button class="btn btn-primary" onclick="changeDate(-1)">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+        <input type="date" id="selectedDate" class="form-control" onchange="loadDayData()">
+        <button class="btn btn-primary" onclick="changeDate(1)">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+        <button class="btn btn-warning" id="editBtn" onclick="enableEditMode()" style="display: none;">
+          <i class="fas fa-edit"></i> تعديل
+        </button>
+      </div>
+    </div>
+
+    <!-- Purchases Section -->
+    <div class="card">
+      <h2 class="card-title"><i class="fas fa-shopping-cart"></i> المشتريات</h2>
+      
+      <div class="form-group">
+        <label>عدد شاحنات الرمل المشتراة</label>
+        <input type="number" class="form-control number" id="quarryTrucks" min="0" step="1">
+      </div>
+      
+      <div class="form-group">
+        <label>عدد شاحنات الأحجار المشتراة</label>
+        <input type="number" class="form-control number" id="stoneTrucks" min="0" step="1">
+      </div>
+
+      <div class="checkbox-wrapper">
+        <input type="checkbox" id="buyCement" onchange="toggleCementInput()">
+        <label for="buyCement">شراء أكياس إسمنت جديدة</label>
+      </div>
+      
+      <div class="form-group" id="cementBuyGroup" style="display: none;">
+        <label>عدد أكياس الإسمنت المشتراة</label>
+        <input type="number" class="form-control number" id="cementBought" min="0" step="1">
+      </div>
+    </div>
+
+    <!-- Usage Section -->
+    <div class="card">
+      <h2 class="card-title"><i class="fas fa-industry"></i> الاستهلاك</h2>
+      
+      <div class="form-group">
+        <label>عدد أكياس الإسمنت المستخدمة</label>
+        <input type="number" class="form-control number" id="cementUsed" min="0" step="1">
+      </div>
+    </div>
+
+    <!-- Genset Section -->
+    <div class="card">
+      <h2 class="card-title"><i class="fas fa-bolt"></i> المولدة</h2>
+      
+      <div class="form-group">
+        <label>عدد ساعات تشغيل المولدة</label>
+        <input type="number" class="form-control number" id="gensetHours" min="0" step="0.5">
+      </div>
+
+      <div class="checkbox-wrapper">
+        <input type="checkbox" id="buyDiesel" onchange="toggleDieselInput()">
+        <label for="buyDiesel">تعبئة مازوت جديد</label>
+      </div>
+      
+      <div id="dieselGroup" style="display: none;">
+        <div class="form-group">
+          <label>عدد ليترات المازوت</label>
+          <input type="number" class="form-control number" id="dieselLiters" min="0" step="1">
+        </div>
+        <div class="form-group">
+          <label>ساعات المولدة بعد التعبئة</label>
+          <input type="number" class="form-control number" id="gensetHoursAfterRefill" min="0" step="0.5">
+        </div>
+      </div>
+
+      <div class="checkbox-wrapper">
+        <input type="checkbox" id="newOil" onchange="toggleOilChange()">
+        <label for="newOil">تبديل زيت جديد</label>
+      </div>
+    </div>
+
+    <!-- Block Production Section -->
+    <div class="card">
+      <h2 class="card-title"><i class="fas fa-cubes"></i> إنتاج البلوك</h2>
+      
+      <!-- Block Size Selector -->
+      <div class="block-size-selector">
+        <button class="block-size-btn active" onclick="selectBlockSize('4in')">4 بوصة</button>
+        <button class="block-size-btn" onclick="selectBlockSize('6in')">6 بوصة</button>
+        <button class="block-size-btn" onclick="selectBlockSize('8in')">8 بوصة</button>
+      </div>
+
+      <!-- Block Type Selector -->
+      <div class="block-type-selector">
+        <button class="block-type-btn" onclick="selectBlockType('Bad')">رديء</button>
+        <button class="block-type-btn active" onclick="selectBlockType('Good')">جيد</button>
+      </div>
+
+      <!-- Pallet Count -->
+      <div class="form-group">
+        <label>عدد الطبليات</label>
+        <input type="number" class="form-control number" id="palletCount" min="0" step="1" oninput="updateBlockCount()">
+      </div>
+
+      <!-- Sum Tool -->
+      <div class="sum-tool">
+        <div class="sum-display" id="sumDisplay">0</div>
+        <div class="sum-controls">
+          <input type="number" class="form-control number" id="sumInput" placeholder="أدخل الرقم" min="0">
+          <button class="btn btn-primary" onclick="addToSum()">
+            <i class="fas fa-plus"></i>
+          </button>
+        </div>
+        <div class="sum-history">
+          <button class="btn btn-warning" onclick="undoSum()">
+            <i class="fas fa-undo"></i> تراجع
+          </button>
+          <button class="btn btn-danger" onclick="restartSum()">
+            <i class="fas fa-redo"></i> إعادة
+          </button>
+        </div>
+        <div class="info-box" id="blockResult" style="margin-top: 15px; display: none;">
+          <span class="info-box-label">إجمالي البلوك</span>
+          <span class="info-box-value" id="totalBlocks">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- End Day Button -->
+    <div class="card">
+      <button class="btn btn-success btn-block" id="endDayBtn" onclick="endDay()">
+        <i class="fas fa-check-circle"></i> إنهاء اليوم
+      </button>
+      <button class="btn btn-primary btn-block" id="saveEditBtn" onclick="saveEdit()" style="display: none;">
+        <i class="fas fa-save"></i> حفظ التعديلات
+      </button>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal" id="confirmModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>تأكيد الإنهاء</h3>
+      </div>
+      <div class="modal-body" id="confirmContent">
+        <!-- Summary will be displayed here -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-success" onclick="confirmEndDay()">تأكيد</button>
+        <button class="btn btn-danger" onclick="closeModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="nav-container">
+    <div class="nav-tabs">
+      <a href="index.html" class="nav-tab">
+        <i class="fas fa-tachometer-alt"></i>
+        <span>لوحة التحكم</span>
+      </a>
+      <a href="endday.html" class="nav-tab active">
+        <i class="fas fa-calendar-check"></i>
+        <span>إنهاء اليوم</span>
+      </a>
+      <a href="settings.html" class="nav-tab">
+        <i class="fas fa-cog"></i>
+        <span>الإعدادات</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="app.js"></script>
+  <script>
+    let currentDayData = {};
+    let isEditMode = false;
+    let editingDate = null;
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        initializePage();
+      }, 100);
+    });
+
+    function initializePage() {
+      // Set today's date
+      const today = app.formatDateKey(app.currentDate);
+      document.getElementById('selectedDate').value = today;
+      loadDayData();
+    }
+
+    function changeDate(direction) {
+      const currentInput = document.getElementById('selectedDate');
+      const currentDate = new Date(currentInput.value);
+      currentDate.setDate(currentDate.getDate() + direction);
+      currentInput.value = app.formatDateKey(currentDate);
+      loadDayData();
+    }
+
+    function loadDayData() {
+      const selectedDate = document.getElementById('selectedDate').value;
+      const today = app.formatDateKey(app.currentDate);
+      const isPastOrToday = selectedDate <= today;
+      
+      // Show/hide edit button
+      document.getElementById('editBtn').style.display = 
+        (selectedDate < today || (selectedDate === today && app.data.days[selectedDate])) ? 'inline-block' : 'none';
+      
+      // Load existing data if available
+      if (app.data.days[selectedDate]) {
+        populateForm(app.data.days[selectedDate]);
+      } else if (selectedDate > today) {
+        // Future date - clear form
+        clearForm();
+      } else {
+        // Past date with no data
+        clearForm();
+      }
+    }
+
+    function populateForm(dayData) {
+      document.getElementById('quarryTrucks').value = dayData.quarryTrucks || '';
+      document.getElementById('stoneTrucks').value = dayData.stoneTrucks || '';
+      document.getElementById('cementUsed').value = dayData.cementUsed || '';
+      document.getElementById('gensetHours').value = dayData.gensetHours || '';
+      
+      // Cement purchase
+      if (dayData.cementBought > 0) {
+        document.getElementById('buyCement').checked = true;
+        document.getElementById('cementBought').value = dayData.cementBought;
+        toggleCementInput();
+      }
+      
+      // Diesel purchase
+      if (dayData.dieselLiters > 0) {
+        document.getElementById('buyDiesel').checked = true;
+        document.getElementById('dieselLiters').value = dayData.dieselLiters;
+        document.getElementById('gensetHoursAfterRefill').value = dayData.gensetHoursAfterRefill || '';
+        toggleDieselInput();
+      }
+      
+      // Oil change
+      document.getElementById('newOil').checked = dayData.oilChanged || false;
+      
+      // Block data
+      if (dayData.blockSize) {
+        selectBlockSize(dayData.blockSize);
+        selectBlockType(dayData.blockType || 'Good');
+        document.getElementById('palletCount').value = dayData.palletCount || '';
+        calculator.totalSum = dayData.blockSum || 0;
+        updateSumDisplay();
+        updateBlockCount();
+      }
+    }
+
+    function clearForm() {
+      const inputs = document.querySelectorAll('input[type="number"]');
+      inputs.forEach(input => input.value = '');
+      
+      const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+      checkboxes.forEach(checkbox => {
+        checkbox.checked = false;
+        if (checkbox.id === 'buyCement') toggleCementInput();
+        if (checkbox.id === 'buyDiesel') toggleDieselInput();
+      });
+      
+      calculator.restart();
+      updateSumDisplay();
+      document.getElementById('blockResult').style.display = 'none';
+      
+      // Reset block size and type
+      selectBlockSize('4in');
+      selectBlockType('Good');
+    }
+
+    function toggleCementInput() {
+      const checked = document.getElementById('buyCement').checked;
+      document.getElementById('cementBuyGroup').style.display = checked ? 'block' : 'none';
+    }
+
+    function toggleDieselInput() {
+      const checked = document.getElementById('buyDiesel').checked;
+      document.getElementById('dieselGroup').style.display = checked ? 'block' : 'none';
+    }
+
+    function toggleOilChange() {
+      // Just a flag, no additional UI needed
+    }
+
+    function selectBlockSize(size) {
+      calculator.setBlockSize(size);
+      
+      // Update UI
+      document.querySelectorAll('.block-size-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      updateBlockCount();
+    }
+
+    function selectBlockType(type) {
+      calculator.setBlockType(type);
+      
+      // Update UI
+      document.querySelectorAll('.block-type-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      updateBlockCount();
+    }
+
+    function updateBlockCount() {
+      const palletCount = parseFloat(document.getElementById('palletCount').value) || 0;
+      if (palletCount > 0 && calculator.totalSum > 0) {
+        const result = calculator.calculateBlocks(palletCount);
+        document.getElementById('totalBlocks').textContent = result.total;
+        document.getElementById('blockResult').style.display = 'flex';
+      } else {
+        document.getElementById('blockResult').style.display = 'none';
+      }
+    }
+
+    function addToSum() {
+      const input = document.getElementById('sumInput');
+      const value = parseFloat(input.value) || 0;
+      if (value > 0) {
+        calculator.addNumber(value);
+        updateSumDisplay();
+        input.value = '';
+        updateBlockCount();
+      }
+    }
+
+    function undoSum() {
+      calculator.undo();
+      updateSumDisplay();
+      updateBlockCount();
+    }
+
+    function restartSum() {
+      if (confirm('هل أنت متأكد من إعادة الحساب من الصفر؟')) {
+        calculator.restart();
+        updateSumDisplay();
+        updateBlockCount();
+      }
+    }
+
+    function updateSumDisplay() {
+      document.getElementById('sumDisplay').textContent = calculator.totalSum;
+    }
+
+    function enableEditMode() {
+      isEditMode = true;
+      editingDate = document.getElementById('selectedDate').value;
+      document.getElementById('endDayBtn').style.display = 'none';
+      document.getElementById('saveEditBtn').style.display = 'block';
+      document.getElementById('editBtn').style.display = 'none';
+    }
+
+    function collectFormData() {
+      const data = {
+        quarryTrucks: parseFloat(document.getElementById('quarryTrucks').value) || 0,
+        stoneTrucks: parseFloat(document.getElementById('stoneTrucks').value) || 0,
+        cementUsed: parseFloat(document.getElementById('cementUsed').value) || 0,
+        cementBought: 0,
+        gensetHours: parseFloat(document.getElementById('gensetHours').value) || 0,
+        dieselLiters: 0,
+        gensetHoursAfterRefill: 0,
+        oilChanged: document.getElementById('newOil').checked,
+        blockSize: calculator.blockSize,
+        blockType: calculator.blockType,
+        palletCount: parseFloat(document.getElementById('palletCount').value) || 0,
+        blockSum: calculator.totalSum,
+        blockQuantity: 0,
+        isClosed: false
+      };
+      
+      // Handle cement purchase
+      if (document.getElementById('buyCement').checked) {
+        data.cementBought = parseFloat(document.getElementById('cementBought').value) || 0;
+      }
+      
+      // Handle diesel purchase
+      if (document.getElementById('buyDiesel').checked) {
+        data.dieselLiters = parseFloat(document.getElementById('dieselLiters').value) || 0;
+        data.gensetHoursAfterRefill = parseFloat(document.getElementById('gensetHoursAfterRefill').value) || 0;
+      }
+      
+      // Calculate block quantity
+      if (data.palletCount > 0 && data.blockSum > 0) {
+        const palletSize = calculator.palletSizes[data.blockSize];
+        data.blockQuantity = palletSize * data.palletCount;
+      }
+      
+      return data;
+    }
+
+    function endDay() {
+      const data = collectFormData();
+      
+      // Show confirmation modal
+      showEndDayConfirmation(data);
+    }
+
+    function showEndDayConfirmation(data) {
+      const modal = document.getElementById('confirmModal');
+      const content = document.getElementById('confirmContent');
+      
+      let summary = '<div style="text-align: right;">';
+      if (data.quarryTrucks > 0) summary += `<p>شاحنات رمل: ${data.quarryTrucks}</p>`;
+      if (data.stoneTrucks > 0) summary += `<p>شاحنات أحجار: ${data.stoneTrucks}</p>`;
+      if (data.cementBought > 0) summary += `<p>أكياس إسمنت مشتراة: ${data.cementBought}</p>`;
+      if (data.cementUsed > 0) summary += `<p>أكياس إسمنت مستخدمة: ${data.cementUsed}</p>`;
+      if (data.dieselLiters > 0) summary += `<p>مازوت: ${data.dieselLiters} لتر</p>`;
+      if (data.gensetHours > 0) summary += `<p>ساعات المولدة: ${data.gensetHours}</p>`;
+      if (data.blockQuantity > 0) summary += `<p>بلوك ${data.blockSize}: ${data.blockQuantity} قطعة (${data.blockType})</p>`;
+      summary += '</div>';
+      
+      content.innerHTML = summary;
+      modal.classList.add('active');
+      
+      // Store data for confirmation
+      currentDayData = data;
+    }
+
+    function confirmEndDay() {
+      const selectedDate = document.getElementById('selectedDate').value;
+      
+      // Save day data
+      app.data.days[selectedDate] = { ...currentDayData, isClosed: true };
+      
+      // Update materials
+      const materials = app.data.materials;
+      if (currentDayData.cementBought > 0) {
+        materials.cementBags += currentDayData.cementBought;
+      }
+      if (currentDayData.cementUsed > 0) {
+        materials.cementBags -= currentDayData.cementUsed;
+      }
+      if (currentDayData.quarryTrucks > 0) {
+        materials.lastQuarryDate = selectedDate;
+      }
+      if (currentDayData.stoneTrucks > 0) {
+        materials.lastStoneDate = selectedDate;
+      }
+      
+      // Update genset hours
+      materials.gensetHoursSinceDiesel += currentDayData.gensetHours;
+      materials.gensetHoursSinceOil += currentDayData.gensetHours;
+      
+      if (currentDayData.dieselLiters > 0) {
+        materials.gensetHoursSinceDiesel = currentDayData.gensetHoursAfterRefill;
+      }
+      if (currentDayData.oilChanged) {
+        materials.gensetHoursSinceOil = 0;
+      }
+      
+      // Save and close
+      app.saveData();
+      closeModal();
+      
+      // Show success message
+      app.showNotification('تم إنهاء اليوم بنجاح');
+      
+      // Redirect to control panel
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 1500);
+    }
+
+    function closeModal() {
+      document.getElementById('confirmModal').classList.remove('active');
+    }
+
+    function saveEdit() {
+      const selectedDate = document.getElementById('selectedDate').value;
+      const data = collectFormData();
+      
+      // Save edited data
+      app.data.days[selectedDate] = { ...data, isClosed: true };
+      
+      // Recalculate subsequent days
+      recalculateSubsequentDays(selectedDate);
+      
+      app.saveData();
+      app.showNotification('تم حفظ التعديلات بنجاح');
+      
+      // Reset UI
+      isEditMode = false;
+      editingDate = null;
+      document.getElementById('endDayBtn').style.display = 'block';
+      document.getElementById('saveEditBtn').style.display = 'none';
+      document.getElementById('editBtn').style.display = 'inline-block';
+    }
+
+    function recalculateSubsequentDays(fromDate) {
+      // Recalculate for the next 30 days
+      const startDate = new Date(fromDate);
+      
+      for (let i = 1; i <= 30; i++) {
+        const currentDate = new Date(startDate);
+        currentDate.setDate(currentDate.getDate() + i);
+        const dateKey = app.formatDateKey(currentDate);
+        
+        if (app.data.days[dateKey]) {
+          // Recalculate cement remaining
+          const prevDate = new Date(currentDate);
+          prevDate.setDate(prevDate.getDate() - 1);
+          const prevKey = app.formatDateKey(prevDate);
+          
+          if (app.data.days[prevKey]) {
+            app.data.days[dateKey].cementRemain = 
+              (app.data.days[prevKey].cementRemain || 0) - 
+              (app.data.days[prevKey].cementUsed || 0) + 
+              (app.data.days[prevKey].cementBought || 0);
+          }
+        }
+      }
+    }
+
+    // Handle Enter key in sum input
+    document.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && e.target.id === 'sumInput') {
+        addToSum();
+      }
+    });
+  </script>
+</body>
+</html>

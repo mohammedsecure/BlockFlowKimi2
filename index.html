@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Block Flow - لوحة التحكم</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2c3e50">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1><i class="fas fa-cubes"></i> Block Flow</h1>
+      <div class="date-display" id="currentDate"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title"><i class="fas fa-chart-line"></i> لوحة التحكم</h2>
+      
+      <!-- Materials Status -->
+      <div class="info-box">
+        <span class="info-box-label">أكياس الإسمنت المتاحة</span>
+        <span class="info-box-value" id="cementBags">0</span>
+      </div>
+
+      <div class="info-box">
+        <span class="info-box-label">تاريخ آخر شاحنة رمل</span>
+        <span class="info-box-value" id="lastQuarryDate">-</span>
+      </div>
+
+      <div class="info-box">
+        <span class="info-box-label">تاريخ آخر شاحنة أحجار</span>
+        <span class="info-box-value" id="lastStoneDate">-</span>
+      </div>
+
+      <!-- Genset Hours -->
+      <div class="genset-hours">
+        <div class="genset-hour-item">
+          <div class="info-box">
+            <span class="info-box-label">ساعات المولدة منذ آخر تعبئة مازوت</span>
+            <span class="info-box-value" id="gensetHoursDiesel">0</span>
+          </div>
+        </div>
+        <div class="genset-hour-item">
+          <div class="info-box genset-hours-since-oil" id="gensetHoursOilBox">
+            <span class="info-box-label">ساعات المولدة منذ آخر تبديل زيت</span>
+            <span class="info-box-value" id="gensetHoursOil">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Today's Production Summary -->
+    <div class="card" id="todaySummary" style="display: none;">
+      <h2 class="card-title"><i class="fas fa-calendar-day"></i> ملخص إنتاج اليوم</h2>
+      <div id="todaySummaryContent"></div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card">
+      <h2 class="card-title"><i class="fas fa-bolt"></i> إجراءات سريعة</h2>
+      <button class="btn btn-primary btn-block" onclick="window.location.href='endday.html'">
+        <i class="fas fa-calendar-check"></i> إنهاء اليوم
+      </button>
+      <button class="btn btn-success btn-block" onclick="exportToday()">
+        <i class="fas fa-download"></i> تصدير اليوم
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="nav-container">
+    <div class="nav-tabs">
+      <a href="index.html" class="nav-tab active">
+        <i class="fas fa-tachometer-alt"></i>
+        <span>لوحة التحكم</span>
+      </a>
+      <a href="endday.html" class="nav-tab">
+        <i class="fas fa-calendar-check"></i>
+        <span>إنهاء اليوم</span>
+      </a>
+      <a href="settings.html" class="nav-tab">
+        <i class="fas fa-cog"></i>
+        <span>الإعدادات</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="app.js"></script>
+  <script>
+    // Update Control Panel Display
+    function updateControlPanel() {
+      const data = app.data;
+      
+      // Update materials
+      document.getElementById('cementBags').textContent = data.materials.cementBags || 0;
+      document.getElementById('lastQuarryDate').textContent = 
+        data.materials.lastQuarryDate ? new Date(data.materials.lastQuarryDate).toLocaleDateString('ar-SA') : '-';
+      document.getElementById('lastStoneDate').textContent = 
+        data.materials.lastStoneDate ? new Date(data.materials.lastStoneDate).toLocaleDateString('ar-SA') : '-';
+      
+      // Update genset hours
+      document.getElementById('gensetHoursDiesel').textContent = data.materials.gensetHoursSinceDiesel || 0;
+      document.getElementById('gensetHoursOil').textContent = data.materials.gensetHoursSinceOil || 0;
+      
+      // Update genset hours color coding
+      const oilBox = document.getElementById('gensetHoursOilBox');
+      const oilHours = data.materials.gensetHoursSinceOil || 0;
+      oilBox.className = `info-box genset-hours-since-oil ${app.getGensetHoursColor(oilHours)}`;
+      
+      // Update current date
+      document.getElementById('currentDate').textContent = app.formatDisplayDate(app.currentDate);
+      
+      // Show today's summary if available
+      showTodaySummary();
+    }
+
+    function showTodaySummary() {
+      const todayKey = app.getTodayKey();
+      const todayData = app.data.days[todayKey];
+      
+      if (todayData && app.hasData(todayData)) {
+        const summaryEl = document.getElementById('todaySummary');
+        const contentEl = document.getElementById('todaySummaryContent');
+        
+        let summaryHTML = '';
+        
+        if (todayData.cementUsed > 0) {
+          summaryHTML += `<div class="info-box"><span>إسمنت مستخدم:</span><span>${todayData.cementUsed} كيس</span></div>`;
+        }
+        if (todayData.blockQuantity > 0) {
+          summaryHTML += `<div class="info-box"><span>بلوك ${todayData.blockSize}:</span><span>${todayData.blockQuantity} قطعة</span></div>`;
+        }
+        if (todayData.gensetHours > 0) {
+          summaryHTML += `<div class="info-box"><span>ساعات المولدة:</span><span>${todayData.gensetHours} ساعة</span></div>`;
+        }
+        
+        contentEl.innerHTML = summaryHTML;
+        summaryEl.style.display = 'block';
+      }
+    }
+
+    function exportToday() {
+      const today = app.formatDateKey(app.currentDate);
+      app.exportData(today, today, 'json');
+    }
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        updateControlPanel();
+      }, 100);
+    });
+  </script>
+</body>
+</html>

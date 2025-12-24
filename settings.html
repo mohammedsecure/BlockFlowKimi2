@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Block Flow - الإعدادات</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2c3e50">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1><i class="fas fa-cog"></i> الإعدادات</h1>
+    </div>
+
+    <!-- Export Section -->
+    <div class="card">
+      <h2 class="card-title"><i class="fas fa-download"></i> تصدير البيانات</h2>
+      <div class="settings-buttons">
+        <button class="btn btn-primary btn-block" onclick="showExportModal()">
+          <i class="fas fa-file-export"></i> تصدير بتاريخ محدد
+        </button>
+        <button class="btn btn-success btn-block" onclick="exportThisWeek()">
+          <i class="fas fa-calendar-week"></i> تصدير هذا الأسبوع
+        </button>
+        <button class="btn btn-info btn-block" onclick="exportThisMonth()">
+          <i class="fas fa-calendar-alt"></i> تصدير هذا الشهر
+        </button>
+        <button class="btn btn-secondary btn-block" onclick="exportAll()">
+          <i class="fas fa-archive"></i> تصدير الكل
+        </button>
+      </div>
+    </div>
+
+    <!-- Import Section -->
+    <div class="card">
+      <h2 class="card-title"><i class="fas fa-upload"></i> استيراد البيانات</h2>
+      <div class="form-group">
+        <label>اختر ملف/ملفات للاستيراد</label>
+        <input type="file" class="form-control" id="importFile" accept=".json" multiple onchange="handleImport()">
+      </div>
+      <div class="settings-buttons">
+        <button class="btn btn-primary btn-block" onclick="importData()">
+          <i class="fas fa-file-import"></i> استيراد
+        </button>
+      </div>
+    </div>
+
+    <!-- Print Section -->
+    <div class="card">
+      <h2 class="card-title"><i class="fas fa-print"></i> الطباعة</h2>
+      <div class="form-group">
+        <label>اختر شهر للطباعة</label>
+        <input type="month" class="form-control" id="printMonth">
+      </div>
+      <div class="settings-buttons">
+        <button class="btn btn-primary btn-block" onclick="printReport()">
+          <i class="fas fa-file-pdf"></i> عرض تقرير الطباعة
+        </button>
+      </div>
+    </div>
+
+    <!-- Backup Section -->
+    <div class="card">
+      <h2 class="card-title"><i class="fas fa-hdd"></i> النسخ الاحتياطي</h2>
+      <div class="settings-buttons">
+        <button class="btn btn-success btn-block" onclick="createBackup()">
+          <i class="fas fa-save"></i> إنشاء نسخة احتياطية
+        </button>
+        <button class="btn btn-warning btn-block" onclick="restoreBackup()">
+          <i class="fas fa-undo"></i> استعادة نسخة احتياطية
+        </button>
+      </div>
+    </div>
+
+    <!-- Settings Section -->
+    <div class="card">
+      <h2 class="card-title"><i class="fas fa-sliders-h"></i> إعدادات الطبليات</h2>
+      <div class="form-group">
+        <label>سعة طبلية البلوك 4 بوصة</label>
+        <input type="number" class="form-control number" id="pallet4in" value="14" min="1">
+      </div>
+      <div class="form-group">
+        <label>سعة طبلية البلوك 6 بوصة</label>
+        <input type="number" class="form-control number" id="pallet6in" value="10" min="1">
+      </div>
+      <div class="form-group">
+        <label>سعة طبلية البلوك 8 بوصة</label>
+        <input type="number" class="form-control number" id="pallet8in" value="8" min="1">
+      </div>
+      <button class="btn btn-primary btn-block" onclick="savePalletSettings()">
+        <i class="fas fa-save"></i> حفظ الإعدادات
+      </button>
+    </div>
+
+    <!-- App Info -->
+    <div class="card">
+      <h2 class="card-title"><i class="fas fa-info-circle"></i> معلومات التطبيق</h2>
+      <div class="info-box">
+        <span class="info-box-label">الإصدار</span>
+        <span class="info-box-value">1.0.0</span>
+      </div>
+      <div class="info-box">
+        <span class="info-box-label">عدد الأيام المسجلة</span>
+        <span class="info-box-value" id="daysCount">0</span>
+      </div>
+      <div class="info-box">
+        <span class="info-box-label">آخر حفظ تلقائي</span>
+        <span class="info-box-value" id="lastAutoSave">-</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div class="modal" id="exportModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>تصدير البيانات</h3>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>تاريخ البداية</label>
+          <input type="date" class="form-control" id="exportStartDate">
+        </div>
+        <div class="form-group">
+          <label>تاريخ النهاية</label>
+          <input type="date" class="form-control" id="exportEndDate">
+        </div>
+        <div class="form-group">
+          <label>صيغة الملف</label>
+          <select class="form-control" id="exportFormat">
+            <option value="json">JSON</option>
+            <option value="csv">CSV</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-success" onclick="confirmExport()">تصدير</button>
+        <button class="btn btn-danger" onclick="closeExportModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Progress Modal -->
+  <div class="modal" id="importModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>استيراد البيانات</h3>
+      </div>
+      <div class="modal-body">
+        <p>جاري استيراد البيانات...</p>
+        <div id="importProgress"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print Report Modal -->
+  <div class="modal" id="printModal">
+    <div class="modal-content" style="max-width: 95%; width: 95%;">
+      <div class="modal-header">
+        <h3>تقرير الطباعة</h3>
+      </div>
+      <div class="modal-body" id="printContent">
+        <!-- Report content will be displayed here -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-success" onclick="window.print()">طباعة</button>
+        <button class="btn btn-danger" onclick="closePrintModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="nav-container">
+    <div class="nav-tabs">
+      <a href="index.html" class="nav-tab">
+        <i class="fas fa-tachometer-alt"></i>
+        <span>لوحة التحكم</span>
+      </a>
+      <a href="endday.html" class="nav-tab">
+        <i class="fas fa-calendar-check"></i>
+        <span>إنهاء اليوم</span>
+      </a>
+      <a href="settings.html" class="nav-tab active">
+        <i class="fas fa-cog"></i>
+        <span>الإعدادات</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="app.js"></script>
+  <script>
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        initializePage();
+      }, 100);
+    });
+
+    function initializePage() {
+      updateAppInfo();
+      setDefaultDates();
+      loadPalletSettings();
+    }
+
+    function updateAppInfo() {
+      const daysCount = Object.keys(app.data.days).length;
+      document.getElementById('daysCount').textContent = daysCount;
+      
+      const lastSave = localStorage.getItem('blockflow-last-save');
+      if (lastSave) {
+        const date = new Date(lastSave);
+        document.getElementById('lastAutoSave').textContent = date.toLocaleString('ar-SA');
+      }
+    }
+
+    function setDefaultDates() {
+      const today = new Date();
+      const firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+      
+      document.getElementById('printMonth').value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function loadPalletSettings() {
+      const settings = app.data.settings;
+      document.getElementById('pallet4in').value = settings.palletSizes['4in'];
+      document.getElementById('pallet6in').value = settings.palletSizes['6in'];
+      document.getElementById('pallet8in').value = settings.palletSizes['8in'];
+    }
+
+    function showExportModal() {
+      document.getElementById('exportModal').classList.add('active');
+    }
+
+    function closeExportModal() {
+      document.getElementById('exportModal').classList.remove('active');
+    }
+
+    function confirmExport() {
+      const startDate = document.getElementById('exportStartDate').value;
+      const endDate = document.getElementById('exportEndDate').value;
+      const format = document.getElementById('exportFormat').value;
+      
+      if (!startDate || !endDate) {
+        app.showNotification('الرجاء تحديد التواريخ', 'error');
+        return;
+      }
+      
+      app.exportData(startDate, endDate, format);
+      closeExportModal();
+    }
+
+    function exportThisWeek() {
+      const today = new Date();
+      const monday = new Date(today);
+      monday.setDate(today.getDate() - today.getDay() + 1); // Monday (0 = Sunday)
+      
+      const saturday = new Date(monday);
+      saturday.setDate(monday.getDate() + 5); // Saturday
+      
+      const format = prompt('اختر الصيغة (json أو csv):', 'json');
+      if (format && ['json', 'csv'].includes(format)) {
+        app.exportData(app.formatDateKey(monday), app.formatDateKey(saturday), format);
+      }
+    }
+
+    function exportThisMonth() {
+      const today = new Date();
+      const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+      const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+      
+      const format = prompt('اختر الصيغة (json أو csv):', 'json');
+      if (format && ['json', 'csv'].includes(format)) {
+        app.exportData(app.formatDateKey(firstDay), app.formatDateKey(lastDay), format);
+      }
+    }
+
+    function exportAll() {
+      const dates = Object.keys(app.data.days).sort();
+      if (dates.length === 0) {
+        app.showNotification('لا توجد بيانات للتصدير', 'error');
+        return;
+      }
+      
+      const format = prompt('اختر الصيغة (json أو csv):', 'json');
+      if (format && ['json', 'csv'].includes(format)) {
+        app.exportData(dates[0], dates[dates.length - 1], format);
+      }
+    }
+
+    function handleImport() {
+      const files = document.getElementById('importFile').files;
+      if (files.length === 0) {
+        app.showNotification('الرجاء اختيار ملف للاستيراد', 'error');
+        return;
+      }
+      
+      // Show import progress modal
+      document.getElementById('importModal').classList.add('active');
+      
+      let processed = 0;
+      const progressEl = document.getElementById('importProgress');
+      
+      Array.from(files).forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const importedData = JSON.parse(e.target.result);
+            app.mergeImportedData(importedData);
+            processed++;
+            
+            progressEl.innerHTML = `<p>تم معالجة ${processed} من ${files.length} ملف/ملفات</p>`;
+            
+            if (processed === files.length) {
+              document.getElementById('importModal').classList.remove('active');
+              app.showNotification('تم الاستيراد بنجاح');
+              updateAppInfo();
+            }
+          } catch (error) {
+            app.showNotification(`خطأ في ملف ${file.name}`, 'error');
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    function importData() {
+      document.getElementById('importFile').click();
+    }
+
+    function printReport() {
+      const monthYear = document.getElementById('printMonth').value;
+      if (!monthYear) {
+        app.showNotification('الرجاء اختيار الشهر', 'error');
+        return;
+      }
+      
+      const [year, month] = monthYear.split('-').map(Number);
+      const tableData = app.generatePrintTable(month - 1, year);
+      
+      let html = `
+        <style>
+          @media print {
+            body { font-size: 12pt; }
+            .no-print { display: none; }
+          }
+          table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+          th, td { padding: 8px; text-align: center; border: 1px solid #ddd; }
+          th { background: #2c3e50; color: white; }
+          tr:nth-child(even) { background: #f2f2f2; }
+          .total-row { background: #27ae60; color: white; font-weight: bold; }
+          h2 { text-align: center; margin-bottom: 20px; }
+        </style>
+        <h2>تقرير إنتاج ${new Date(year, month - 1).toLocaleDateString('ar-SA', { month: 'long', year: 'numeric' })}</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th colspan="3">الإسمنت</th>
+              <th>الرمل</th>
+              <th>الأحجار</th>
+              <th colspan="2">المازوت</th>
+              <th>ساعات المولدة</th>
+              <th>البيانات</th>
+            </tr>
+            <tr>
+              <th></th>
+              <th>المتبقي</th>
+              <th>المستخدم</th>
+              <th>المشترى</th>
+              <th>الشاحنات</th>
+              <th>الشاحنات</th>
+              <th>الشراء</th>
+              <th>الساعات</th>
+              <th></th>
+              <th>الحجم/الكمية</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+      
+      let total4in = 0, total6in = 0, total8in = 0;
+      let totalDiesel = 0, totalCementBought = 0, totalCementUsed = 0;
+      let totalGensetHours = 0;
+      
+      tableData.forEach(row => {
+        html += `
+          <tr>
+            <td>${row.date}</td>
+            <td>${row.cementRemain}</td>
+            <td>${row.cementUsed}</td>
+            <td>${row.cementBought || '-'}</td>
+            <td>${row.quarryTrucks || '-'}</td>
+            <td>${row.stoneTrucks || '-'}</td>
+            <td>${row.diesel}</td>
+            <td>${row.gensetHours || '-'}</td>
+            <td>${row.blocks || '-'}</td>
+          </tr>
+        `;
+        
+        // Calculate totals
+        if (row.blocks) {
+          const [size, qty] = row.blocks.split('/');
+          const quantity = parseInt(qty) || 0;
+          if (size === '4in') total4in += quantity;
+          else if (size === '6in') total6in += quantity;
+          else if (size === '8in') total8in += quantity;
+        }
+        
+        if (row.diesel.includes('جديد')) {
+          const liters = parseInt(row.diesel.match(/\d+/)) || 0;
+          totalDiesel += liters;
+        }
+        
+        totalCementBought += row.cementBought || 0;
+        totalCementUsed += row.cementUsed || 0;
+        totalGensetHours += row.gensetHours || 0;
+      });
+      
+      html += `
+          </tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td colspan="9">إجمالي بلوك 4 بوصة</td>
+              <td>${total4in}</td>
+            </tr>
+            <tr class="total-row">
+              <td colspan="9">إجمالي بلوك 6 بوصة</td>
+              <td>${total6in}</td>
+            </tr>
+            <tr class="total-row">
+              <td colspan="9">إجمالي بلوك 8 بوصة</td>
+              <td>${total8in}</td>
+            </tr>
+            <tr class="total-row">
+              <td colspan="9">إجمالي المازوت</td>
+              <td>${totalDiesel} لتر</td>
+            </tr>
+            <tr class="total-row">
+              <td colspan="9">إجمالي الإسمنت</td>
+              <td>${totalCementBought} مشترى / ${totalCementUsed} مستخدم</td>
+            </tr>
+            <tr class="total-row">
+              <td colspan="9">إجمالي ساعات المولدة</td>
+              <td>${totalGensetHours} ساعة</td>
+            </tr>
+          </tfoot>
+        </table>
+      `;
+      
+      document.getElementById('printContent').innerHTML = html;
+      document.getElementById('printModal').classList.add('active');
+    }
+
+    function closePrintModal() {
+      document.getElementById('printModal').classList.remove('active');
+    }
+
+    function createBackup() {
+      const backupData = {
+        data: app.data,
+        timestamp: new Date().toISOString(),
+        version: '1.0.0'
+      };
+      
+      const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `BlockFlow_Backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      
+      app.showNotification('تم إنشاء النسخة الاحتياطية بنجاح');
+    }
+
+    function restoreBackup() {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.json';
+      input.onchange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            try {
+              const backupData = JSON.parse(e.target.result);
+              if (backupData.data && backupData.version) {
+                if (confirm('سيتم استبدال جميع البيانات الحالية. هل أنت متأكد؟')) {
+                  app.data = backupData.data;
+                  app.saveData();
+                  app.showNotification('تم استعادة النسخة الاحتياطية بنجاح');
+                  updateAppInfo();
+                }
+              } else {
+                app.showNotification('ملف النسخة الاحتياطية غير صالح', 'error');
+              }
+            } catch (error) {
+              app.showNotification('خطأ في قراءة الملف', 'error');
+            }
+          };
+          reader.readAsText(file);
+        }
+      };
+      input.click();
+    }
+
+    function savePalletSettings() {
+      const settings = app.data.settings;
+      settings.palletSizes['4in'] = parseInt(document.getElementById('pallet4in').value) || 14;
+      settings.palletSizes['6in'] = parseInt(document.getElementById('pallet6in').value) || 10;
+      settings.palletSizes['8in'] = parseInt(document.getElementById('pallet8in').value) || 8;
+      
+      app.saveData();
+      app.showNotification('تم حفظ إعدادات الطبليات بنجاح');
+    }
+  </script>
+</body>
+</html>
